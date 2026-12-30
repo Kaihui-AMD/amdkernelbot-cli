@@ -29,6 +29,8 @@ akb reregister github              # 给账号换一个新 token（换机器、�
 akb whoami
 ```
 
+`register` 会打开 GitHub 的授权页。在网页上确认后，让命令继续运行，直到显示 `registered as ...`：它会把比赛服务器的一次加密请求转发给 github.com，完成登录。所以运行 `akb` 的机器要能连上 github.com（直连，或通过 `HTTPS_PROXY` 里的代理）；浏览器可以在另一台电脑上。
+
 token 保存在 `~/.akb.yaml`（`AKB_CONFIG` 可指定其他文件，`AKB_TOKEN` 和 `AKB_API_URL` 可覆盖其中的值）。
 
 ## 2. 题目、文件和模板

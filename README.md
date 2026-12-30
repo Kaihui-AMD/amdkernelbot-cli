@@ -29,6 +29,8 @@ akb reregister github              # a new token for your account (new machine, 
 akb whoami
 ```
 
+`register` opens GitHub's authorization page. After you confirm there, keep the command running until it prints `registered as ...`: it finishes the sign-in by passing one encrypted request from the contest's server on to github.com. The machine running `akb` therefore needs to reach github.com, directly or through the proxy in `HTTPS_PROXY`; the browser can be on another computer.
+
 The token is stored in `~/.akb.yaml` (`AKB_CONFIG` selects another file, `AKB_TOKEN` and `AKB_API_URL` override it).
 
 ## 2. Problems, files and templates

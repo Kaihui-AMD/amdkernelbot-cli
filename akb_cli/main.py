@@ -29,6 +29,7 @@ from pathlib import Path
 from akb_cli import __version__
 from akb_cli.client import ApiError, Client, config_path, load_config, save_config
 from akb_cli.precheck import DEFAULT_FORBIDDEN, check_local
+from akb_cli.relay import finish_signin
 from akb_cli.render import TERMINAL, leaderboard_report, problem_report, result_report, status_line
 
 POLL_S = 10
@@ -59,9 +60,10 @@ def _open_browser(url: str) -> bool:
 
 def cmd_register(args, reset: bool = False) -> int:
     """popcorn-cli's register / reregister: the token is saved right away and becomes valid once
-    the GitHub sign-in in the browser completes; waiting here only reports how it ended."""
+    the GitHub sign-in in the browser completes. Where the server asks for it (`relay`), this
+    process carries the last step (relay.py); otherwise waiting here only reports how it ended."""
     client = Client(api_url=args.api, token="")
-    init = client.get("/auth/init", params={"provider": args.provider, "reset": str(reset).lower()})
+    init = client.get("/auth/init", params={"provider": args.provider, "reset": str(reset).lower(), "relay": "true"})
     previous = load_config()
     cfg = {**previous, "api_url": client.api, "token": init["token"]}
     cfg.pop("name", None)
@@ -74,6 +76,9 @@ def cmd_register(args, reset: bool = False) -> int:
     try:
         while True:
             res = status.get("/auth/status")
+            if res["status"] == "exchange":
+                print("confirmed on GitHub; finishing the sign-in ...")
+                res = finish_signin(status)
             if res["status"] == "ok":
                 cfg["name"] = res["name"]
                 save_config(cfg)
@@ -87,8 +92,16 @@ def cmd_register(args, reset: bool = False) -> int:
                 return 1
             time.sleep(SIGNIN_POLL_S)
     except KeyboardInterrupt:
-        print(f"\nstopped waiting; the token in {config_path()} starts working once you finish the sign-in")
+        if init.get("relay"):
+            save_config(previous)
+            print(f"\nstopped; this sign-in is not finished. Run `akb {args.cmd} {args.provider}` to start a new one")
+        else:
+            print(f"\nstopped waiting; the token in {config_path()} starts working once you finish the sign-in")
         return 130
+    except ApiError:
+        if init.get("relay"):  # nobody else finishes this sign-in
+            save_config(previous)
+        raise
 
 
 def cmd_whoami(args) -> int:
