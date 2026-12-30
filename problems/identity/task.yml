@@ -1,0 +1,44 @@
+# akb-identity: copy a float16 vector. A smoke test of the platform: every template must pass
+# and the score is a copy's memory bandwidth.
+#
+# Layout and field names follow KernelBot / reference-kernels (files, tests, benchmarks,
+# ranking_by, *_timeout). Added for amdkernelbot: version, image, resources, templates,
+# baseline_submission. Any change here, in the image or in the files means a new version.
+
+version: "2026-12-22.2"
+lang: py
+
+description: |
+  Copy a float16 vector: `custom_kernel((x, out))` writes x into out and returns out.
+  The output must match exactly. Tests use small and odd sizes, benchmarks up to 64M elements.
+
+files:
+  - {name: submission.py, source: "@SUBMISSION@"}
+  - {name: task.py, source: task.py}
+  - {name: reference.py, source: reference.py}
+
+templates:
+  PyTorch: template_torch.py
+  Triton: template_triton.py
+  HIP: template_hip.py
+baseline_submission: template_torch.py
+
+image: "akb-eval:rocm10.1-20261222@sha256:ae370ca66d97735338b5cc0d1b0512207ba26033eba015df331792313a24a074"
+resources: {gpu: 1, gpu_type: W7900D, gpu_arch: gfx1100, cpu: 16, memory: 32Gi}
+
+tests:
+  - {size: 1, seed: 4242}
+  - {size: 127, seed: 5236}
+  - {size: 1024, seed: 1001}
+  - {size: 65537, seed: 5531}
+
+benchmarks:
+  - {size: 1048576, seed: 31232}
+  - {size: 16777216, seed: 4052}
+  - {size: 67108864, seed: 2146}
+
+compile_timeout: 300
+test_timeout: 120
+benchmark_timeout: 180
+ranked_timeout: 240
+ranking_by: geom

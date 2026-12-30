@@ -1,0 +1,23 @@
+[project]
+name = "amdkernelbot-cli"
+dynamic = ["version"]
+description = "Command line client of amdkernelbot: submit GPU kernels for AMD Radeon PRO W7900D and follow their evaluation"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["requests>=2.25", "pyyaml>=5"]
+
+[project.urls]
+Homepage = "https://github.com/Kaihui-AMD/amdkernelbot-cli"
+
+[project.scripts]
+akb = "akb_cli.main:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = {attr = "akb_cli.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["akb_cli*"]

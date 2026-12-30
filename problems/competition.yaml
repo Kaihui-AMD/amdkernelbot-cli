@@ -1,0 +1,25 @@
+name: AMD Kernel Challenge (Radeon PRO W7900D)
+deadline: TBD
+description: Write the fastest correct GPU kernels for AMD Radeon PRO W7900D (RDNA3,
+  gfx1100) in PyTorch, Triton or HIP.
+problems:
+- directory: identity
+  name: akb-identity
+  gpus:
+  - W7900D
+- directory: vectoradd
+  name: akb-vectoradd
+  gpus:
+  - W7900D
+- directory: prefixsum
+  name: akb-prefixsum
+  gpus:
+  - W7900D
+- directory: matmul
+  name: akb-matmul
+  gpus:
+  - W7900D
+- directory: gemm-bf16
+  name: akb-gemm-bf16
+  gpus:
+  - W7900D

@@ -1,0 +1,58 @@
+# akb-gemm-bf16: the linear layers of a transformer (y = x @ w.T) in bfloat16, from batch-1 decode to
+# prefill, on RDNA3's matrix instructions (WMMA).
+
+version: "2026-12-22.2"
+lang: py
+
+description: |
+  Return a plain, materialized torch.Tensor. Tensor subclasses and deferred
+  computation during checking are not allowed; compute the result inside custom_kernel.
+
+  Implement the linear layer of a transformer: y = x @ w.T.
+
+  Input: tuple(x, w, y): x of shape (m, k), the activations of m tokens; w of shape (n, k), the
+  layer's weight as torch.nn.Linear stores it; y, a preallocated output of shape (m, n). All
+  bfloat16; x is from a standard normal distribution, w from a normal distribution with standard
+  deviation 1/sqrt(k). n and k are multiples of 128; m is any positive integer.
+  Output: y = x @ w.T as bfloat16. The reference multiplies in float32 and rounds once to
+  bfloat16; outputs must match it within rtol=1e-2, atol=1e-2 (float32 accumulation).
+
+  The shapes are those of an 8B-parameter Llama-style model (hidden size 4096, MLP size 14336):
+  decode with 1 and 16 tokens, and prefill with 256 to 4096 tokens. RDNA3 multiplies bfloat16
+  tiles with WMMA (v_wmma_f32_16x16x16_bf16); the HIP template shows how to use it.
+
+files:
+  - {name: submission.py, source: "@SUBMISSION@"}
+  - {name: task.py, source: task.py}
+  - {name: reference.py, source: reference.py}
+
+templates:
+  PyTorch: template_torch.py
+  Triton: template_triton.py
+  HIP: template_hip.py
+baseline_submission: template_torch.py
+
+image: "akb-eval:rocm10.1-20261222@sha256:ae370ca66d97735338b5cc0d1b0512207ba26033eba015df331792313a24a074"
+resources: {gpu: 1, gpu_type: W7900D, gpu_arch: gfx1100, cpu: 16, memory: 32Gi}
+
+tests:
+  - {m: 1, n: 256, k: 512, seed: 7001}
+  - {m: 7, n: 512, k: 256, seed: 7002}
+  - {m: 16, n: 128, k: 128, seed: 7003}
+  - {m: 33, n: 384, k: 1024, seed: 7004}
+  - {m: 128, n: 1024, k: 2048, seed: 7005}
+  - {m: 300, n: 640, k: 4096, seed: 7006}
+
+benchmarks:
+  - {m: 1, n: 14336, k: 4096, seed: 8001}
+  - {m: 16, n: 4096, k: 4096, seed: 8002}
+  - {m: 16, n: 4096, k: 14336, seed: 8003}
+  - {m: 256, n: 6144, k: 4096, seed: 8004}
+  - {m: 2048, n: 4096, k: 4096, seed: 8005}
+  - {m: 4096, n: 14336, k: 4096, seed: 8006}
+
+compile_timeout: 300
+test_timeout: 180
+benchmark_timeout: 300
+ranked_timeout: 600
+ranking_by: geom

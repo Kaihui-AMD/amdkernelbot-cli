@@ -1,0 +1,55 @@
+# akb-vectoradd: float16 matrix addition, a memory-bound warm-up.
+#
+# Adapted from gpu-mode/reference-kernels, problems/pmpp_v2/vectoradd_py/task.yml (commit 7b62f5f1),
+# https://github.com/gpu-mode/reference-kernels, licensed under the June 9 Researcher Reciprocity
+# License v1.0 (LICENSES/June-9-Researcher-Reciprocity-License-1.0.txt). Changed for amdkernelbot:
+# the platform's fields (version, image, resources, templates, baseline_submission), the
+# platform's eval.py and utils.py instead of the problem set's, ranking by the geometric mean.
+
+version: "2026-12-22.2"
+lang: py
+
+description: |
+  Return a plain, materialized torch.Tensor. Tensor subclasses and deferred
+  computation during checking are not allowed; compute the result inside custom_kernel.
+
+  Implement a float16 vector addition kernel.
+
+  Input: tuple(torch.Tensor, torch.Tensor, torch.Tensor): A and B of shape (N, N) and type
+  torch.float16, from a normal distribution with mean 0 and variance 1, and a preallocated
+  output of the same shape and type.
+  Output: torch.Tensor of shape (N, N) and type torch.float16, equal to A + B exactly.
+
+files:
+  - {name: submission.py, source: "@SUBMISSION@"}
+  - {name: task.py, source: task.py}
+  - {name: reference.py, source: reference.py}
+
+templates:
+  PyTorch: template_torch.py
+  Triton: template_triton.py
+  HIP: template_hip.py
+baseline_submission: template_torch.py
+
+image: "akb-eval:rocm10.1-20261222@sha256:ae370ca66d97735338b5cc0d1b0512207ba26033eba015df331792313a24a074"
+resources: {gpu: 1, gpu_type: W7900D, gpu_arch: gfx1100, cpu: 16, memory: 32Gi}
+
+tests:
+  - {size: 127, seed: 4242}
+  - {size: 128, seed: 5236}
+  - {size: 129, seed: 1001}
+  - {size: 256, seed: 5531}
+  - {size: 512, seed: 9173}
+
+benchmarks:
+  - {size: 1024, seed: 31232}
+  - {size: 2048, seed: 4052}
+  - {size: 4096, seed: 2146}
+  - {size: 8192, seed: 3129}
+  - {size: 16384, seed: 54352}
+
+compile_timeout: 300
+test_timeout: 180
+benchmark_timeout: 180
+ranked_timeout: 420
+ranking_by: geom

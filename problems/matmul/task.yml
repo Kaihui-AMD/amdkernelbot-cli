@@ -1,0 +1,62 @@
+# akb-matmul: float16 matrix multiplication with float32 accumulation.
+#
+# Adapted from gpu-mode/reference-kernels, problems/pmpp_v2/matmul_py/task.yml (commit 7b62f5f1),
+# https://github.com/gpu-mode/reference-kernels, licensed under the June 9 Researcher Reciprocity
+# License v1.0 (LICENSES/June-9-Researcher-Reciprocity-License-1.0.txt). Changed for amdkernelbot:
+# the platform's fields (version, image, resources, templates, baseline_submission), the
+# platform's eval.py and utils.py instead of the problem set's, ranking by the geometric mean,
+# the tolerance of the check (see reference.py) and its description.
+
+version: "2026-12-22.2"
+lang: py
+
+description: |
+  Return a plain, materialized torch.Tensor. Tensor subclasses and deferred
+  computation during checking are not allowed; compute the result inside custom_kernel.
+
+  Implement a custom matmul function that matches the reference implementation.
+  The function should handle a tuple of input tensors and apply matmul
+  The shapes of all outer and inner dimensions of tensors are multiples of 16
+
+  Input: tuple(a, b, c): a of shape (m, k) and b of shape (k, n), float16 from a uniform
+  distribution on [0, 1), and c, a preallocated float16 output of shape (m, n).
+  Output: a @ b as float16. The reference multiplies in float32 and rounds the result once to
+  float16; outputs must match it within rtol=5e-3, atol=1e-2, which float32 accumulation meets
+  and float16 accumulation does not.
+
+files:
+  - {name: submission.py, source: "@SUBMISSION@"}
+  - {name: task.py, source: task.py}
+  - {name: reference.py, source: reference.py}
+
+templates:
+  PyTorch: template_torch.py
+  Triton: template_triton.py
+  HIP: template_hip.py
+baseline_submission: template_torch.py
+
+image: "akb-eval:rocm10.1-20261222@sha256:ae370ca66d97735338b5cc0d1b0512207ba26033eba015df331792313a24a074"
+resources: {gpu: 1, gpu_type: W7900D, gpu_arch: gfx1100, cpu: 16, memory: 32Gi}
+
+tests:
+  - {m: 64, n: 64, k: 64, seed: 53124}
+  - {m: 128, n: 128, k: 128, seed: 3321}
+  - {m: 256, n: 256, k: 256, seed: 1200}
+  - {m: 32, n: 512, k: 32, seed: 32523}
+  - {m: 64, n: 1024, k: 64, seed: 4327}
+
+benchmarks:
+  - {m: 128, n: 128, k: 128, seed: 43214}
+  - {m: 256, n: 256, k: 256, seed: 423011}
+  - {m: 512, n: 512, k: 512, seed: 123456}
+  - {m: 1024, n: 1024, k: 1024, seed: 1029}
+  - {m: 2048, n: 2048, k: 2048, seed: 75342}
+  - {m: 1024, n: 1536, k: 1024, seed: 321}
+  - {m: 2048, n: 3072, k: 2048, seed: 32412}
+  - {m: 4096, n: 5120, k: 4096, seed: 123456}
+
+compile_timeout: 300
+test_timeout: 180
+benchmark_timeout: 180
+ranked_timeout: 420
+ranking_by: geom

@@ -1,0 +1,68 @@
+# akb-prefixsum: inclusive scan of a float32 vector, up to 256M elements.
+#
+# Adapted from gpu-mode/reference-kernels, problems/pmpp_v2/prefixsum_py/task.yml (commit 7b62f5f1),
+# https://github.com/gpu-mode/reference-kernels, licensed under the June 9 Researcher Reciprocity
+# License v1.0 (LICENSES/June-9-Researcher-Reciprocity-License-1.0.txt). Changed for amdkernelbot:
+# the platform's fields (version, image, resources, templates, baseline_submission), the
+# platform's eval.py and utils.py instead of the problem set's, ranking by the geometric mean.
+
+version: "2026-12-22.2"
+lang: py
+
+description: |
+  Return a plain, materialized torch.Tensor. Tensor subclasses and deferred
+  computation during checking are not allowed; compute the result inside custom_kernel.
+
+  Implement an inclusive prefix sum (scan) kernel that matches the reference implementation.
+  The kernel should compute the cumulative sum of all elements up to each position.
+  Input and output use float32. Correctness is checked against float64 accumulation
+  rounded to float32, with fixed relative tolerance 1e-5 and an absolute roundoff
+  allowance of 1e-5 * (1 + L2 norm of the input). Relative error does not grow with size.
+
+  Input: tuple(torch.Tensor, torch.Tensor): `data`, a 1D float32 tensor of size `n`, and a
+  preallocated output of the same size and type.
+  Output: `output`, a 1D float32 tensor of size `n`.
+
+files:
+  - {name: submission.py, source: "@SUBMISSION@"}
+  - {name: task.py, source: task.py}
+  - {name: reference.py, source: reference.py}
+
+templates:
+  PyTorch: template_torch.py
+  Triton: template_triton.py
+  HIP: template_hip.py
+baseline_submission: template_torch.py
+
+image: "akb-eval:rocm10.1-20261222@sha256:ae370ca66d97735338b5cc0d1b0512207ba26033eba015df331792313a24a074"
+resources: {gpu: 1, gpu_type: W7900D, gpu_arch: gfx1100, cpu: 16, memory: 32Gi}
+
+tests:
+  - {size: 1023, seed: 4242}
+  - {size: 1024, seed: 5236}
+  - {size: 1025, seed: 1001}
+  - {size: 2048, seed: 5531}
+  - {size: 4096, seed: 9173}
+  - {size: 4097, seed: 4001, distribution: positive}
+  - {size: 4097, seed: 4002, distribution: negative}
+  - {size: 4097, seed: 4003, distribution: alternating}
+  - {size: 4097, seed: 4004, distribution: sparse}
+
+benchmarks:
+  - {size: 262144, seed: 12345}
+  - {size: 524288, seed: 67890}
+  - {size: 1048576, seed: 13579}
+  - {size: 2097152, seed: 24680}
+  - {size: 4194304, seed: 35791}
+  - {size: 8388608, seed: 46802}
+  - {size: 16777216, seed: 57913}
+  - {size: 33554432, seed: 68024}
+  - {size: 67108864, seed: 79135}
+  - {size: 134217728, seed: 80246}
+  - {size: 268435456, seed: 91357}
+
+compile_timeout: 300
+test_timeout: 180
+benchmark_timeout: 180
+ranked_timeout: 420
+ranking_by: geom
