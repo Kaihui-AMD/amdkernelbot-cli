@@ -53,6 +53,8 @@ The images are rendered from the CLI output of a real run of the PyTorch templat
 
 A submission is one Python file that defines `custom_kernel(data)`. `data` comes from the problem's `generate_input`; the output is compared with `ref_kernel` by `check_implementation` (both in `reference.py`). With the files from `akb files` you can run the reference and your kernel locally on any ROCm GPU.
 
+To try the whole flow, submit [`examples/submission.py`](examples/submission.py), a complete submission for `akb-identity`: download it and run `akb submit submission.py --problem akb-identity`. It is evaluated like any other submission and counts against the limits.
+
 ## 3. Submit
 
 ```bash

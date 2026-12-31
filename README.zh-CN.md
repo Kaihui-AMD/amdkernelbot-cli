@@ -53,6 +53,8 @@ akb template akb-identity --lang HIP -o my_kernel.py
 
 提交物是一个定义了 `custom_kernel(data)` 的 Python 文件。`data` 由题目的 `generate_input` 生成，输出由 `check_implementation` 与 `ref_kernel` 比对（都在 `reference.py` 里）。用 `akb files` 下载的文件可以在任意 ROCm GPU 上本地运行参考实现和自己的 kernel。
 
+想先走通流程，可以提交 [`examples/submission.py`](examples/submission.py)，它是 `akb-identity` 的一份完整提交：下载后运行 `akb submit submission.py --problem akb-identity`。它和其他提交一样评测，也占提交次数。
+
 ## 3. 提交
 
 ```bash

@@ -25,6 +25,11 @@ def test_local_check():
     assert check_local(b"def custom_kernel(d):\n    return d  # STREAM\n", forbidden=["nothing"]).ok
 
 
+def test_the_example_is_accepted():
+    check = check_local((HERE.parent / "examples" / "submission.py").read_bytes())
+    assert check.ok, check.message
+
+
 CASES = [{"spec": f"size: {n}; seed: {i}", "status": "pass", "runs": 50, "mean": m, "std": 5.0, "err": 1.0,
           "best": m - 10, "worst": m + 10} for i, (n, m) in enumerate([(1048576, 12500.0), (16777216, 160000.0)])]
 
