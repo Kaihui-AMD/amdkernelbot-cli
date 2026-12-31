@@ -22,7 +22,12 @@ akb leaderboard akb-identity
 Python 3.9 or later; depends on `requests` and `pyyaml`. If pip stops with `externally-managed-environment` (the system Python of Ubuntu 24.04 does), install into a virtual environment: `python3 -m venv ~/akb-venv && source ~/akb-venv/bin/activate` (Ubuntu needs the `python3-venv` package for it).
 
 ```bash
-pip install --upgrade git+https://github.com/Kaihui-AMD/amdkernelbot-cli
+pip install git+https://github.com/Kaihui-AMD/amdkernelbot-cli
+pip install --upgrade git+https://github.com/Kaihui-AMD/amdkernelbot-cli   # later, to upgrade
+akb --version
+```
+
+```bash
 akb register github                # first time; opens GitHub's authorization page
 akb register github --no-browser   # only print the sign-in link (e.g. on a server without a desktop)
 akb reregister github              # a new token for your account (new machine, lost config)
@@ -42,6 +47,10 @@ akb files akb-identity             # reference.py, task.py, utils.py and the tem
 akb template akb-identity --lang HIP -o my_kernel.py
 ```
 
+![akb problems and akb template](docs/images/cli-start.png)
+
+The images are rendered from the CLI output of a real run of the PyTorch template of `akb-identity` (account `demo-readme`).
+
 A submission is one Python file that defines `custom_kernel(data)`. `data` comes from the problem's `generate_input`; the output is compared with `ref_kernel` by `check_implementation` (both in `reference.py`). With the files from `akb files` you can run the reference and your kernel locally on any ROCm GPU.
 
 ## 3. Submit
@@ -50,7 +59,7 @@ A submission is one Python file that defines `custom_kernel(data)`. `data` comes
 akb submit FILE [--problem NAME] [--mode test|benchmark|leaderboard] [--no-wait] [--full]
 akb status ID [--wait] [--full] [--json]
 akb list [--problem NAME]
-akb code ID                        # the code you submitted
+akb code ID [-o FILE]              # download the file you submitted
 akb cancel ID
 ```
 
@@ -59,6 +68,16 @@ akb cancel ID
 | `test` (default) | compile, then every test case checked | no |
 | `benchmark` | compile, then each benchmark case checked once and timed | no |
 | `leaderboard` | compile, test, benchmark, leaderboard, then test and leaderboard again on secret inputs | yes |
+
+`--problem` can be left out only while a single problem is open. `akb submit` waits for the evaluation, prints a line whenever the status changes, and ends with the report. A `test` run:
+
+![akb submit --mode test](docs/images/cli-test.png)
+
+A `leaderboard` run, and then the leaderboard (lower is better):
+
+![akb submit --mode leaderboard and akb leaderboard](docs/images/cli-leaderboard.png)
+
+`akb code` gives you back the exact file you submitted, whatever the result was, under its original name; if a file of that name is already there, it is saved as `ID-name`, for example `51-submission.py`. Only you and the organizers can download it.
 
 ## 4. How a submission is evaluated
 

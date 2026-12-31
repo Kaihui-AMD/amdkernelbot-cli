@@ -22,7 +22,12 @@ akb leaderboard akb-identity
 需要 Python 3.9 或更高版本，依赖 `requests` 和 `pyyaml`。如果 pip 报 `externally-managed-environment`（Ubuntu 24.04 的系统 Python 就会），先建一个虚拟环境：`python3 -m venv ~/akb-venv && source ~/akb-venv/bin/activate`（Ubuntu 上需要先装 `python3-venv` 包）。
 
 ```bash
-pip install --upgrade git+https://github.com/Kaihui-AMD/amdkernelbot-cli
+pip install git+https://github.com/Kaihui-AMD/amdkernelbot-cli
+pip install --upgrade git+https://github.com/Kaihui-AMD/amdkernelbot-cli   # 以后升级
+akb --version
+```
+
+```bash
 akb register github                # 第一次使用，会打开 GitHub 授权页
 akb register github --no-browser   # 只打印登录链接（例如在没有桌面的服务器上）
 akb reregister github              # 给账号换一个新 token（换机器、配置丢失时）
@@ -42,6 +47,10 @@ akb files akb-identity             # 下载 reference.py、task.py、utils.py �
 akb template akb-identity --lang HIP -o my_kernel.py
 ```
 
+![akb problems 和 akb template](docs/images/cli-start.png)
+
+文中的图由一次实跑的 CLI 输出渲染而成：提交 `akb-identity` 的 PyTorch 模板（账号 `demo-readme`）。
+
 提交物是一个定义了 `custom_kernel(data)` 的 Python 文件。`data` 由题目的 `generate_input` 生成，输出由 `check_implementation` 与 `ref_kernel` 比对（都在 `reference.py` 里）。用 `akb files` 下载的文件可以在任意 ROCm GPU 上本地运行参考实现和自己的 kernel。
 
 ## 3. 提交
@@ -50,7 +59,7 @@ akb template akb-identity --lang HIP -o my_kernel.py
 akb submit FILE [--problem NAME] [--mode test|benchmark|leaderboard] [--no-wait] [--full]
 akb status ID [--wait] [--full] [--json]
 akb list [--problem NAME]
-akb code ID                        # 取回自己提交的代码
+akb code ID [-o FILE]              # 下载自己提交的文件
 akb cancel ID
 ```
 
@@ -59,6 +68,16 @@ akb cancel ID
 | `test`（默认） | 编译，然后检查所有 test 用例 | 否 |
 | `benchmark` | 编译，然后每个 benchmark 用例检查一次并计时 | 否 |
 | `leaderboard` | 编译、test、benchmark、leaderboard，再用 secret 输入跑一遍 test 和 leaderboard | 是 |
+
+只有一道题开放时才能省略 `--problem`。`akb submit` 会一直等到评测结束，状态有变化就打印一行，最后打印结果报告。一次 `test` 提交：
+
+![akb submit --mode test](docs/images/cli-test.png)
+
+一次 `leaderboard` 提交，再看排行榜（越低越好）：
+
+![akb submit --mode leaderboard 和 akb leaderboard](docs/images/cli-leaderboard.png)
+
+`akb code` 取回的就是你当时提交的原文件，不管评测结果如何，文件名也不变；如果当前目录已有同名文件，会存成 `编号-文件名`，例如 `51-submission.py`。只有你自己和组织方能下载。
 
 ## 4. 评测流程
 
