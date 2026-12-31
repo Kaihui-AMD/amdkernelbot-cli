@@ -1,10 +1,9 @@
 """The last step of a GitHub sign-in, carried through this machine.
 
-After you confirm on GitHub, the contest's server asks github.com which account that was. Its
-network does not always reach github.com; this machine's does (the CLI was installed from there).
-So the server sends that one request, and receives the answer, through a connection opened here.
-The bytes are encrypted between the server and github.com (TLS): they cannot be read or changed
-here, and nothing but github.com is contacted, directly or through the proxy in HTTPS_PROXY.
+After you confirm on GitHub, the contest's server asks github.com which account that was, over a
+connection opened here. The bytes are encrypted between the server and github.com (TLS): they
+cannot be read or changed here, and nothing but github.com is contacted, directly or through the
+proxy in HTTPS_PROXY.
 """
 
 from __future__ import annotations

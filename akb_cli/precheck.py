@@ -1,6 +1,5 @@
-"""Local checks before uploading a submission: the API and the runner apply the same rules
-(runner/akb_runner/submission_check.py in the platform's repository; keep the two in step), but
-failing here saves a round trip and a queue slot.
+"""Local checks before uploading a submission. The server applies the same rules; failing here
+saves a round trip and a queue slot.
 
 A submission is one Python file that defines `custom_kernel(data)`. A problem can forbid words
 in it; the default forbids "stream", because the timer measures the default stream only.

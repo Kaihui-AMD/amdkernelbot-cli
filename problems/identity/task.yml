@@ -1,9 +1,8 @@
-# akb-identity: copy a float16 vector. A smoke test of the platform: every template must pass
-# and the score is a copy's memory bandwidth.
+# akb-identity: copy a float16 vector; the score is a copy's memory bandwidth.
 #
 # Layout and field names follow KernelBot / reference-kernels (files, tests, benchmarks,
 # ranking_by, *_timeout). Added for amdkernelbot: version, image, resources, templates,
-# baseline_submission. Any change here, in the image or in the files means a new version.
+# baseline_submission.
 
 version: "2026-12-22.2"
 lang: py

@@ -34,9 +34,9 @@ akb reregister github              # a new token for your account (new machine, 
 akb whoami
 ```
 
-`register` opens GitHub's authorization page. After you confirm there, keep the command running until it prints `registered as ...`: it finishes the sign-in by passing one encrypted request from the contest's server on to github.com. The machine running `akb` therefore needs to reach github.com, directly or through the proxy in `HTTPS_PROXY`; the browser can be on another computer.
+`register` opens GitHub's authorization page. After you confirm there, keep the command running until it prints `registered as ...`. The machine running `akb` needs to reach github.com, directly or through the proxy in `HTTPS_PROXY`; the browser can be on another computer.
 
-The token is stored in `~/.akb.yaml` (`AKB_CONFIG` selects another file, `AKB_TOKEN` and `AKB_API_URL` override it).
+After that the token is stored in `~/.akb.yaml` and `akb` needs no further sign-in. The token works like a password: do not share it. If it leaks, or on a new machine, run `akb reregister github` for a new one; the old one stops working at once.
 
 ## 2. Problems, files and templates
 
@@ -49,7 +49,7 @@ akb template akb-identity --lang HIP -o my_kernel.py
 
 ![akb problems and akb template](docs/images/cli-start.png)
 
-The images are rendered from the CLI output of a real run of the PyTorch template of `akb-identity` (account `demo-readme`).
+The images are rendered from the CLI output of a real run of the PyTorch template of `akb-identity`.
 
 A submission is one Python file that defines `custom_kernel(data)`. `data` comes from the problem's `generate_input`; the output is compared with `ref_kernel` by `check_implementation` (both in `reference.py`). With the files from `akb files` you can run the reference and your kernel locally on any ROCm GPU.
 
@@ -94,7 +94,7 @@ Every phase runs in a fresh container on one W7900D, without network. The first 
 | Leaderboard | each benchmark case checked, then timed with new inputs for every timed call, each output checked | `failed` / `leaderboard_failed` |
 | Secret test, secret leaderboard | the same on inputs from a seed only the server knows | `failed` / `secret_failed` |
 
-Timing follows KernelBot: GPU events around each call of `custom_kernel`, 512 MiB written through the caches before each call, at least 3 timed calls, and the timing of a case stops once the standard error of the mean is below 0.1% of the mean, after the problem's kernel-time budget, or after 120 s. Two additions: each case starts with 3 calls that are not counted (the first calls on new inputs can be slower), and calls slower than 3 times the case's median are left out as interference from the other GPUs of the host (the result counts them as `dropped`).
+Timing follows KernelBot: GPU events around each call of `custom_kernel`, 512 MiB written through the caches before each call, at least 3 timed calls, and the timing of a case stops once the standard error of the mean is below 0.1% of the mean, after the problem's kernel-time budget, or after 120 s. Two additions: each case starts with 3 calls that are not counted (the first calls on new inputs can be slower), and calls slower than 3 times the case's median are left out as interference from the other GPUs of the host.
 
 - **Score**: from the public leaderboard phase, in seconds (the CLI shows microseconds), lower is better. Depending on the problem's `ranking_by`: the geometric mean of the benchmark means (`geom`), their arithmetic mean (`mean`), or the mean of the last benchmark (`last`).
 - **Leaderboard**: your best ranked run that also passed both secret phases.

@@ -8,8 +8,7 @@ from pathlib import Path
 import requests
 import yaml
 
-# Public contest entry, filled in when the CLI is published (tools/publish-cli.sh); override with
-# --api, $AKB_API_URL, or ~/.akb.yaml.
+# The contest's address, set in the published version; --api, $AKB_API_URL and ~/.akb.yaml override it.
 DEFAULT_API = "https://rocm.kernelbot.amddev.ai"
 
 
